@@ -133,7 +133,7 @@ def add_link(parent, link, joint, assets, meshes, materials):
     return body
 
 
-def build_scene(*, wrist_distractor=False):
+def build_scene(*, wrist_distractor=False, table_goal=False):
     # 台面为 z=0，料盒固定，方块的 freejoint 允许 MuJoCo 模拟滑动和掉落。
     OUTPUT.mkdir(parents=True, exist_ok=True)
     elements = list(description_elements(URDF))
@@ -170,6 +170,10 @@ def build_scene(*, wrist_distractor=False):
         ET.SubElement(tray, "geom", name=f"tray_y_{side}", type="box",
                       pos=numbers((0, side * (half_y + 0.003), 0.023)),
                       size=numbers((half_x, 0.003, 0.015)), rgba=tray_color)
+    if table_goal:
+        world.remove(tray)
+        ET.SubElement(world, "site", name="place_goal", type="cylinder", pos="0.44 0 0.001",
+                      size="0.025 0.001", rgba="0.13 0.78 0.79 0.72")
     cube = ET.SubElement(world, "body", name="block", pos="0.44 0 0.022")
     ET.SubElement(cube, "freejoint", name="block_free")
     ET.SubElement(cube, "geom", name="block_geom", type="box", size="0.02 0.02 0.02", mass="0.025",
@@ -230,7 +234,8 @@ def build_scene(*, wrist_distractor=False):
     ET.SubElement(ET.SubElement(model, "keyframe"), "key", name="ready", qpos=numbers(ready),
                   ctrl=numbers((*READY_ANGLES, OPEN_WIDTH)))
     ET.indent(model)
-    scene = OUTPUT / ("scene_wrist_robust.xml" if wrist_distractor else "scene.xml")
+    variant = ("_wrist_robust" if wrist_distractor else "") + ("_table_goal" if table_goal else "")
+    scene = OUTPUT / f"scene{variant}.xml"
     xml = ET.tostring(model, encoding="unicode")
     mujoco.MjModel.from_xml_string(xml)
     write_generated(scene, xml)

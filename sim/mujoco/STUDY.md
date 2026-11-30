@@ -12,4 +12,5 @@
 - 用 DaBai DC1 的左右镜头估计方块位置，对比视觉 IK 和视觉残差 PPO。 [双目腕部视觉教程](algorithms/ppo/WRIST_PPO_TUTORIAL.md)
 - 从暗光、同色干扰和开局黑屏学习自适应检测与预抓取重观测。 [腕部视觉鲁棒性教程与对照实验](algorithms/ppo/WRIST_ROBUST_TUTORIAL.md)
 - 从左右图的像素标签开始，训练 CNN 预测热图，再把预测接回抓举闭环。 [腕部 CNN 关键点教程](algorithms/wrist_cnn/WRIST_CNN_TUTORIAL.md)
+- 从夹稳的方块开始学习目标条件 SAC、经验回放和 HER 重标。 [SAC 与 HER 教程](algorithms/sac/SAC_HER_TUTORIAL.md) · [可变目标放置实验](algorithms/sac/SAC_HER_EXPERIMENT.md)
 - 按机器人、任务、数据和算法查找代码。 [MuJoCo 目录导读](README.md)
