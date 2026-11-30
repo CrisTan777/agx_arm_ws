@@ -55,9 +55,9 @@ class Lift(PickPlace):
         self.actual_quat, self.inverse_quat, self.delta_quat = (np.empty(4) for _ in range(3))
         self.rotation_error = np.empty(3)
 
-    def start(self, scenario, stage="pregrasp"):
+    def start(self, scenario, stage="pregrasp", *, guess_xy=None):
         super().reset(scenario.xy_m)
-        self.guess = np.add(scenario.xy_m, scenario.xy_error_m)
+        self.guess = np.add(scenario.xy_m, scenario.xy_error_m) if guess_xy is None else np.array(guess_xy)
         self.model.geom_friction[self.friction_geoms, 0] = self.original_friction * scenario.friction_scale
         if stage == "grasped":
             self.request = np.array((*scenario.xy_m, GRASP_HEIGHT, OPEN_WIDTH))

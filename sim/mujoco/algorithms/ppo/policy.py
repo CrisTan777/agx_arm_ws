@@ -8,8 +8,8 @@ from torch.nn import functional as F
 from sim.mujoco.tasks.pick_place.lift import OBS_SIZE
 
 
-def network(outputs, final_gain):
-    layers = nn.Sequential(nn.Linear(OBS_SIZE, 64), nn.Tanh(), nn.Linear(64, 64), nn.Tanh(), nn.Linear(64, outputs))
+def network(observation_size, outputs, final_gain):
+    layers = nn.Sequential(nn.Linear(observation_size, 64), nn.Tanh(), nn.Linear(64, 64), nn.Tanh(), nn.Linear(64, outputs))
     for layer in (layers[0], layers[2], layers[4]):
         nn.init.orthogonal_(layer.weight, math.sqrt(2) if layer is not layers[4] else final_gain)
         nn.init.zeros_(layer.bias)
@@ -19,10 +19,10 @@ def network(outputs, final_gain):
 class ActorCritic(nn.Module):
     """Actor 预测四维高斯分布的均值。Critic 预测从当前状态起的折扣回报。"""
 
-    def __init__(self, mode):
+    def __init__(self, mode, observation_size=OBS_SIZE):
         super().__init__()
-        self.actor = network(4, 0.01)
-        self.critic = network(1, 1.0)
+        self.actor = network(observation_size, 4, 0.01)
+        self.critic = network(observation_size, 1, 1.0)
         self.log_std = nn.Parameter(torch.full((4,), -0.55 if mode == "ppo" else -1.15))
 
     def distribution(self, observation):

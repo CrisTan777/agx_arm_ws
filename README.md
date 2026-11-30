@@ -306,7 +306,7 @@ colcon build --symlink-install --base-paths src --packages-select <pkg>
 `.venv/bin/python -m pip install -r sim/mujoco/requirements.txt`。模拟器通过 Python 运行，与 ROS 2 和 CAN 驱动独立。
 
 - 查看器右侧 **Control** 面板可调 `joint1` 至 `joint6`（rad）和 `gripper_width`（m）。初始开口为 0.06 m。
-- 在 **Rendering** 的相机菜单里可切换到 `wrist_rgb` 或 `overview`。`wrist_rgb` 使用 URDF 的彩色光学坐标系和暂定的 50° 垂直视场。
+- 在 **Rendering** 的相机菜单里可切换到 `wrist_rgb`、`wrist_ir_left`、`wrist_ir_right` 和 `overview`。左右镜头沿仓库里的 DaBai DC1 模型布置，基线 40 mm。三路仿真相机暂用 50° 垂直视场，左右镜头用可见光渲染近似。
 - 启动脚本从工作区 URDF 生成 `build/piper_x_mujoco/scene.xml`，保留连杆质量、重心、惯量、关节轴和位置限位。追加 `--build-only` 可只生成并检查 MJCF，适合无图形会话。
 - 关节位置环、夹爪接触与摩擦用仿真参数。腕部支架和相机质量来自当前建模估计，光学外参及视场仍需真机标定。动力学对照需要实测的位置响应、负载及夹持数据。
 

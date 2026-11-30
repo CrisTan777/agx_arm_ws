@@ -17,6 +17,9 @@ OUTPUT = ROOT / "build/piper_x_mujoco"
 ARM_JOINTS = tuple(f"joint{number}" for number in range(1, 7))
 ARM_GAINS = ((140, 12), (190, 17), (160, 13), (50, 5), (50, 5), (32, 3))
 OPEN_WIDTH = 0.06
+WRIST_STEREO = ("wrist_ir_left", "wrist_ir_right")
+WRIST_BASELINE_M = 0.040
+WRIST_FOVY_DEG = 50
 READY_ANGLES = (-0.02, 0.79, -0.86, 0.85, -0.19, -0.04)
 TRAY_CENTER = (0.41, 0.18)
 TRAY_HALF_SIZE = (0.072, 0.057)
@@ -130,7 +133,7 @@ def add_link(parent, link, joint, assets, meshes, materials):
     return body
 
 
-def build_scene():
+def build_scene(*, wrist_distractor=False):
     # 台面为 z=0，料盒固定，方块的 freejoint 允许 MuJoCo 模拟滑动和掉落。
     OUTPUT.mkdir(parents=True, exist_ok=True)
     elements = list(description_elements(URDF))
@@ -171,6 +174,9 @@ def build_scene():
     ET.SubElement(cube, "freejoint", name="block_free")
     ET.SubElement(cube, "geom", name="block_geom", type="box", size="0.02 0.02 0.02", mass="0.025",
                   rgba="0.96 0.39 0.13 1")
+    if wrist_distractor:
+        ET.SubElement(world, "geom", name="wrist_distractor", type="box", pos="0.4 0 0.01",
+                      size="0.014 0.014 0.01", rgba="0.96 0.39 0.13 0", contype="0", conaffinity="0")
     ET.SubElement(world, "camera", name="overview", pos="1.09 -1.23 0.86", xyaxes="0.811 0.585 0 -0.204 0.283 0.937", fovy="39")
 
     meshes = {}
@@ -187,7 +193,11 @@ def build_scene():
     add_branch(world, "base_link")
     # TCP 是 IK 的参考点。腕部相机随光学坐标系移动，视场角取仿真近似值。
     ET.SubElement(bodies["flange_link"], "site", name="tcp", pos="0 0 0.1425", size="0.005", rgba="0.3 1 0.4 1", group="3")
-    ET.SubElement(bodies["wrist_camera_color_optical_frame"], "camera", name="wrist_rgb", quat="0 1 0 0", fovy="50")
+    ET.SubElement(bodies["wrist_camera_color_optical_frame"], "camera", name="wrist_rgb", quat="0 1 0 0",
+                  fovy=str(WRIST_FOVY_DEG))
+    for camera, lateral in zip(WRIST_STEREO, (-WRIST_BASELINE_M / 2, WRIST_BASELINE_M / 2), strict=True):
+        ET.SubElement(bodies["camera_link"], "camera", name=camera, pos=numbers((0, lateral, 0)),
+                      xyaxes="0 -1 0 0 0 1", fovy=str(WRIST_FOVY_DEG))
 
     contact = ET.SubElement(model, "contact")
     for body1, body2 in (("base_link", "link1"), ("gripper_link1", "gripper_link2"),
@@ -220,7 +230,7 @@ def build_scene():
     ET.SubElement(ET.SubElement(model, "keyframe"), "key", name="ready", qpos=numbers(ready),
                   ctrl=numbers((*READY_ANGLES, OPEN_WIDTH)))
     ET.indent(model)
-    scene = OUTPUT / "scene.xml"
+    scene = OUTPUT / ("scene_wrist_robust.xml" if wrist_distractor else "scene.xml")
     xml = ET.tostring(model, encoding="unicode")
     mujoco.MjModel.from_xml_string(xml)
     write_generated(scene, xml)

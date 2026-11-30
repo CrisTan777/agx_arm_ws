@@ -10,7 +10,8 @@
 | [`algorithms/mlp/`](algorithms/mlp/) | MLP 动作块回归及行为克隆教程 |
 | [`algorithms/diffusion/`](algorithms/diffusion/) | 条件时间卷积、DDIM 动作采样及教程 |
 | [`algorithms/bet/`](algorithms/bet/) | Behavior Transformer、绕立柱闭环实验与教程 |
-| [`algorithms/ppo/`](algorithms/ppo/) | 直接 PPO、残差 PPO、抓举评测与教程 |
+| [`algorithms/ppo/`](algorithms/ppo/) | 直接 PPO、残差 PPO、DaBai DC1 双目抓举评测与教程 |
+| [`algorithms/wrist_cnn/`](algorithms/wrist_cnn/) | 腕部双目标注、CNN 热图训练与抓举对照 |
 
 在工作区根目录用 `python -m` 运行。基础仿真依赖见 [`requirements.txt`](requirements.txt)，运行 ACT 时安装 [`algorithms/act/requirements.txt`](algorithms/act/requirements.txt)，该文件也包含基础依赖。单独使用 LeRobot 导出时，安装基础依赖和 [`datasets/requirements-lerobot.txt`](datasets/requirements-lerobot.txt)。
 
@@ -20,6 +21,9 @@
 .venv/bin/python -m sim.mujoco.algorithms.act.train --help
 .venv/bin/python -m sim.mujoco.algorithms.train_chunks --help
 .venv/bin/python -m sim.mujoco.algorithms.ppo.train --help
+.venv/bin/python -m sim.mujoco.algorithms.ppo.evaluate_wrist --help
+.venv/bin/python -m sim.mujoco.algorithms.ppo.evaluate_wrist_robust --help
+.venv/bin/python -m sim.mujoco.algorithms.wrist_cnn.collect --help
 ```
 
 新增策略放在 `algorithms/<算法名>/`。沿用桌面抓放任务时，可直接使用 [`PickPlace`](tasks/pick_place/environment.py) 和通用 [`rollout`](tasks/pick_place/rollout.py)。传给 `rollout` 的闭环策略提供 `reset()`，并通过 `agent(frame, env, renderer)` 返回当帧的七维位置目标。该回放接口统一执行复位、仿真推进和成功判定。

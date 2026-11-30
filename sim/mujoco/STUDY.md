@@ -9,4 +9,7 @@
 - 看 MLP、Diffusion 与 ACT 在相同起点的统计、回放及复现命令。 [动作块对照实验](algorithms/CHUNK_STUDY.md)
 - 用同一起点的两条绕行路线理解因果注意力、动作分类和连续偏移。 [Behavior Transformer 教程](algorithms/bet/BET_TUTORIAL.md) · [绕立柱实验](algorithms/bet/BET_EXPERIMENT.md)
 - 从抓举试错理解奖励、价值函数、GAE 和 PPO 裁剪，再看学习策略怎么修正 IK。 [PPO 与残差 PPO 教程](algorithms/ppo/PPO_TUTORIAL.md) · [配对抓举实验](algorithms/ppo/PPO_EXPERIMENT.md)
+- 用 DaBai DC1 的左右镜头估计方块位置，对比视觉 IK 和视觉残差 PPO。 [双目腕部视觉教程](algorithms/ppo/WRIST_PPO_TUTORIAL.md)
+- 从暗光、同色干扰和开局黑屏学习自适应检测与预抓取重观测。 [腕部视觉鲁棒性教程与对照实验](algorithms/ppo/WRIST_ROBUST_TUTORIAL.md)
+- 从左右图的像素标签开始，训练 CNN 预测热图，再把预测接回抓举闭环。 [腕部 CNN 关键点教程](algorithms/wrist_cnn/WRIST_CNN_TUTORIAL.md)
 - 按机器人、任务、数据和算法查找代码。 [MuJoCo 目录导读](README.md)
