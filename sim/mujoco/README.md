@@ -15,6 +15,7 @@
 | [`algorithms/sac/`](algorithms/sac/) | 可变桌面目标的 SAC、HER、配对评测与教程 |
 | [`algorithms/iql/`](algorithms/iql/) | 固定离线放置数据、行为克隆与 IQL 对照 |
 | [`algorithms/rlpd/`](algorithms/rlpd/) | 混合旧轨迹和在线经验的 RLPD 与样本效率对照 |
+| [`algorithms/tdmpc2/`](algorithms/tdmpc2/) | 动力学预测诊断、TD-MPC2 潜空间规划与 RLPD 配对比较 |
 
 在工作区根目录用 `python -m` 运行。基础仿真依赖见 [`requirements.txt`](requirements.txt)，运行 ACT 时安装 [`algorithms/act/requirements.txt`](algorithms/act/requirements.txt)，该文件也包含基础依赖。单独使用 LeRobot 导出时，安装基础依赖和 [`datasets/requirements-lerobot.txt`](datasets/requirements-lerobot.txt)。
 
@@ -34,6 +35,9 @@
 .venv/bin/python -m sim.mujoco.algorithms.iql.evaluate --help
 .venv/bin/python -m sim.mujoco.algorithms.rlpd.train --help
 .venv/bin/python -m sim.mujoco.algorithms.rlpd.evaluate --help
+.venv/bin/python -m sim.mujoco.algorithms.tdmpc2.diagnostics --help
+.venv/bin/python -m sim.mujoco.algorithms.tdmpc2.train --help
+.venv/bin/python -m sim.mujoco.algorithms.tdmpc2.evaluate --help
 ```
 
 新增策略放在 `algorithms/<算法名>/`。沿用桌面抓放任务时，可直接使用 [`PickPlace`](tasks/pick_place/environment.py) 和通用 [`rollout`](tasks/pick_place/rollout.py)。传给 `rollout` 的闭环策略提供 `reset()`，并通过 `agent(frame, env, renderer)` 返回当帧的七维位置目标。该回放接口统一执行复位、仿真推进和成功判定。
