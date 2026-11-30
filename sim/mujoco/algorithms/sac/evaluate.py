@@ -117,7 +117,7 @@ def figures(output, seeds, histories, summary):
     plt.close(figure)
 
 
-def goal_switch(env, policy, mode, output, *, video):
+def goal_switch(env, policy, mode, output, *, video, label=None):
     scenarios = [PlacementStart((0.44, 0.0), (0.44, direction * 0.066)) for direction in (-1, 1)]
     if not video:
         return [{**asdict(start), **episode(env, policy, start)} for start in scenarios]
@@ -125,6 +125,7 @@ def goal_switch(env, policy, mode, output, *, video):
     import imageio_ffmpeg
     from PIL import Image, ImageDraw, ImageFont
 
+    label = label or LABELS[mode]
     panels, results = [], []
     title_font = ImageFont.load_default(size=20)
     info_font = ImageFont.load_default(size=15)
@@ -138,7 +139,7 @@ def goal_switch(env, policy, mode, output, *, video):
                 picture.paste(Image.fromarray(renderer.render()), (0, 38))
                 draw = ImageDraw.Draw(picture)
                 goal_cm = current.goal_xy * 100
-                draw.text((12, 8), f"{LABELS[mode]}   |   y = {goal_cm[1]:+.1f} cm", fill="white", font=title_font)
+                draw.text((12, 8), f"{label}   |   y = {goal_cm[1]:+.1f} cm", fill="white", font=title_font)
                 phase = "Lower and release" if current.release_started else "Carry"
                 if current.finished:
                     phase = "SUCCESS" if current.success else "MISSED"
