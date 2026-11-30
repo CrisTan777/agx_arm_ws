@@ -10,6 +10,7 @@
 | [`algorithms/mlp/`](algorithms/mlp/) | MLP 动作块回归及行为克隆教程 |
 | [`algorithms/diffusion/`](algorithms/diffusion/) | 条件时间卷积、DDIM 动作采样及教程 |
 | [`algorithms/bet/`](algorithms/bet/) | Behavior Transformer、绕立柱闭环实验与教程 |
+| [`algorithms/ppo/`](algorithms/ppo/) | 直接 PPO、残差 PPO、抓举评测与教程 |
 
 在工作区根目录用 `python -m` 运行。基础仿真依赖见 [`requirements.txt`](requirements.txt)，运行 ACT 时安装 [`algorithms/act/requirements.txt`](algorithms/act/requirements.txt)，该文件也包含基础依赖。单独使用 LeRobot 导出时，安装基础依赖和 [`datasets/requirements-lerobot.txt`](datasets/requirements-lerobot.txt)。
 
@@ -18,8 +19,9 @@
 .venv/bin/python -m sim.mujoco.datasets.collect_pick_place --help
 .venv/bin/python -m sim.mujoco.algorithms.act.train --help
 .venv/bin/python -m sim.mujoco.algorithms.train_chunks --help
+.venv/bin/python -m sim.mujoco.algorithms.ppo.train --help
 ```
 
 新增策略放在 `algorithms/<算法名>/`。沿用桌面抓放任务时，可直接使用 [`PickPlace`](tasks/pick_place/environment.py) 和通用 [`rollout`](tasks/pick_place/rollout.py)。传给 `rollout` 的闭环策略提供 `reset()`，并通过 `agent(frame, env, renderer)` 返回当帧的七维位置目标。该回放接口统一执行复位、仿真推进和成功判定。
 
-已有示范与 ACT 产物见 [`runs/piper-x-act/`](../../runs/piper-x-act/)，MLP 和 Diffusion 的权重、回放和计数图见 [`runs/piper-x-chunks/`](../../runs/piper-x-chunks/)。两种新策略共用 `train_chunks`、`evaluate_chunks`、`report_chunks` 与 [运行依赖](algorithms/requirements-chunks.txt)。学习和复现从 [模仿学习与实验入口](STUDY.md) 开始。
+已有示范与 ACT 产物见 [`runs/piper-x-act/`](../../runs/piper-x-act/)，MLP 和 Diffusion 的权重、回放和计数图见 [`runs/piper-x-chunks/`](../../runs/piper-x-chunks/)，PPO 的训练与抓举记录见 [`runs/piper-x-ppo-lift/`](../../runs/piper-x-ppo-lift/)。学习和复现从 [具身学习与实验入口](STUDY.md) 开始。
