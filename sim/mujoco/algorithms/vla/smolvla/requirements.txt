@@ -1,0 +1,3 @@
+-r ../requirements.txt
+lerobot[smolvla]==0.4.4
+transformers==4.57.6

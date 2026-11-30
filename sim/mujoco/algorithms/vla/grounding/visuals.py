@@ -40,29 +40,35 @@ def plot_results(path, summaries, split):
 
 
 def save_replay(output, scene, example):
+    save_comparison(output, [(scene, row) for row in example])
+
+
+def save_comparison(output, examples, caption=None):
+    """按给定次序并排重跑，可为每列添加实验说明。"""
     import imageio_ffmpeg
     from PIL import Image, ImageDraw, ImageFont
 
-    width, height = 384, 432
-    env = AttributeGrasp(scene.objects)
+    width, header = 384, 48 if caption is None else 80
     font = ImageFont.load_default(size=18)
+    caption_font = ImageFont.load_default(size=15) if caption is not None else None
     clips = []
-    with mujoco.Renderer(env.model, width=width, height=width) as renderer:
-        env.start(scene)
-        opening = Image.fromarray(frames_for(env, renderer, CAMERA))
-        for row in example:
+    for scene, row in examples:
+        env = AttributeGrasp(scene.objects)
+        with mujoco.Renderer(env.model, width=width, height=width) as renderer:
             frames = []
             description = ("Longer box", "Taller box")[row["description"]]
             destination = ("left zone", "right zone")[row["zone"]]
             candidate = ("left box", "right box")[row["candidate"]] if row["candidate"] is not None else "no candidate"
 
             def capture(current):
-                view = opening if current.frame == 0 else Image.fromarray(frames_for(current, renderer, CAMERA))
-                image = Image.new("RGB", (width, height), "#192734")
-                image.paste(view, (0, 48))
+                view = Image.fromarray(frames_for(current, renderer, CAMERA))
+                image = Image.new("RGB", (width, width + header), "#192734")
+                image.paste(view, (0, header))
                 draw = ImageDraw.Draw(image)
                 draw.text((9, 3), f"{description} to {destination}", font=font, fill="white")
                 draw.text((9, 25), f"Selected {candidate}  |  {current.frame / FPS:.1f}s", font=font, fill="#afe0e3")
+                if caption is not None:
+                    draw.text((9, 49), caption(scene, row), font=caption_font, fill="#e2d4ae")
                 frames.append(image)
 
             outcome = rollout(env, scene, row["pose"], row["target_object"], row["zone"], capture)
@@ -74,7 +80,7 @@ def save_replay(output, scene, example):
             clips.append(frames)
 
     def mosaic(index):
-        image = Image.new("RGB", (width * len(clips), height))
+        image = Image.new("RGB", (width * len(clips), width + header))
         for panel, frames in enumerate(clips):
             image.paste(frames[min(index, len(frames) - 1)], (panel * width, 0))
         return image

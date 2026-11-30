@@ -84,6 +84,8 @@ score(i | description) = w_description · ((f_i − μ) / σ)
 
 两种方法在这批留出盒子上成绩相同。查看权重可发现，“更长”的长、高系数约为 `[+2.33, −2.44]`，“更高”的系数约为 `[−2.33, +2.44]`。每个布局都设为长盒较矮、高盒较短，两个维度都能帮助学习模型区分它们。评测因此只覆盖这一几何关系。把一个既更长又更高的盒子加入场景，会引入两项系数相互抵消的情况，需要额外样本测试这种组合。
 
+下一课独立交换长和高，用配对场景检查这些权重会怎样影响选物。[长高解耦与反事实配对教程](FACTORIAL_TUTORIAL.md)
+
 - [成功率对照图](../../../../../runs/piper-x-language-grounding/benchmark/benchmark.png) · [视频结束帧](../../../../../runs/piper-x-language-grounding/benchmark/replay_end.png)
 - [逐回合记录](../../../../../runs/piper-x-language-grounding/benchmark/results.json) · [训练数据、日志和权重](../../../../../runs/piper-x-language-grounding/fit/)
 

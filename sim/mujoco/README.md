@@ -17,6 +17,7 @@
 | [`algorithms/rlpd/`](algorithms/rlpd/) | 混合旧轨迹和在线经验的 RLPD 与样本效率对照 |
 | [`algorithms/tdmpc2/`](algorithms/tdmpc2/) | 动力学预测诊断、TD-MPC2 潜空间规划与 RLPD 配对比较 |
 | [`algorithms/vla/`](algorithms/vla/) | 四条中文指令的视觉抓放、视觉定位、ACT 动作块与评测 |
+| [`algorithms/vla/smolvla/`](algorithms/vla/smolvla/) | 预训练 SmolVLA 微调、LeRobot 导出与 ACT 同场评测 |
 | [`algorithms/vla/grasp/`](algorithms/vla/grasp/) | RGB-D 反投影、抓取位姿回归与留出实例抓放评测 |
 | [`algorithms/vla/grounding/`](algorithms/vla/grounding/) | 同色物体的属性描述、候选排序与配对执行 |
 
@@ -44,10 +45,13 @@
 .venv/bin/python -m sim.mujoco.algorithms.vla.collect --help
 .venv/bin/python -m sim.mujoco.algorithms.vla.train --help
 .venv/bin/python -m sim.mujoco.algorithms.vla.evaluate --help
+.venv/bin/python -m sim.mujoco.algorithms.vla.smolvla.train --help
+.venv/bin/python -m sim.mujoco.algorithms.vla.smolvla.evaluate --help
 .venv/bin/python -m sim.mujoco.algorithms.vla.grasp.train --help
 .venv/bin/python -m sim.mujoco.algorithms.vla.grasp.evaluate --help
 .venv/bin/python -m sim.mujoco.algorithms.vla.grounding.train --help
 .venv/bin/python -m sim.mujoco.algorithms.vla.grounding.evaluate --help
+.venv/bin/python -m sim.mujoco.algorithms.vla.grounding.factorial --help
 ```
 
 新增策略放在 `algorithms/<算法名>/`。沿用桌面抓放任务时，可直接使用 [`PickPlace`](tasks/pick_place/environment.py) 和通用 [`rollout`](tasks/pick_place/rollout.py)。传给 `rollout` 的闭环策略提供 `reset()`，并通过 `agent(frame, env, renderer)` 返回当帧的七维位置目标。该回放接口统一执行复位、仿真推进和成功判定。
@@ -56,6 +60,10 @@
 
 语言条件抓放的依赖和端到端命令见 [VLA 从零教程](algorithms/vla/VLA_TUTORIAL.md)。训练与四指令对照结果保存在 [`runs/piper-x-vla/grounded/`](../../runs/piper-x-vla/grounded/)。
 
+学习 Flow Matching 如何生成动作块并在 PiPER X 上微调预训练模型，见 [SmolVLA 从零教程](algorithms/vla/smolvla/SMOLVLA_TUTORIAL.md)。
+
 从抓固定大小方块扩展到新尺寸盒体与圆柱的实验见 [RGB-D 抓取位姿教程](algorithms/vla/grasp/GRASP_POSE_TUTORIAL.md)。
 
 在同色盒子里按“更长”和“更高”切换抓取目标见 [相对属性语言选取教程](algorithms/vla/grounding/GROUNDING_TUTORIAL.md)。
+
+独立交换长和高、对照冻结与重训排序器见 [长高解耦与反事实配对教程](algorithms/vla/grounding/FACTORIAL_TUTORIAL.md)。
