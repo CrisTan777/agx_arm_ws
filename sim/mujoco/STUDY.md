@@ -1,0 +1,10 @@
+# PiPER X 模仿学习与实验入口
+
+- 从三帧闭爪示范手算注意力和 CVAE。 [ACT 内部原理入门](algorithms/act/docs/ACT_INTERNALS.md)
+- 学习示范采集、动作块构造、训练和闭环执行。 [ACT 实验教程](algorithms/act/docs/ACT_TUTORIAL.md)
+- 查阅基线实验、数据和复现命令。 [抓放与 ACT 实验导读](algorithms/act/docs/STUDY.md)
+- 查看残差 ACT 的结果、权重和回放。 [ACT 改进实验](algorithms/act/docs/ACT_UPGRADE.md)
+- 手算从观测到动作块的监督回归。 [MLP 行为克隆](algorithms/mlp/MLP_TUTORIAL.md)
+- 手算给动作加噪，再用 DDIM 逐步恢复。 [Diffusion Policy](algorithms/diffusion/DIFFUSION_TUTORIAL.md)
+- 看 MLP、Diffusion 与 ACT 在相同起点的统计、回放及复现命令。 [动作块对照实验](algorithms/CHUNK_STUDY.md)
+- 按机器人、任务、数据和算法查找代码。 [MuJoCo 目录导读](README.md)

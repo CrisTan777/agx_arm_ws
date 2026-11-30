@@ -1,0 +1,4 @@
+-r ../../requirements.txt
+-r ../../datasets/requirements-lerobot.txt
+matplotlib==3.10.8
+imageio-ffmpeg==0.6.0

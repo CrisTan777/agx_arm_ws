@@ -1,0 +1,6 @@
+TRAIN_BOX = ((0.402, -0.052), (0.467, 0.052))
+TEST_BOX = ((0.469, -0.047), (0.485, 0.047))
+EXPANDED_BOXES = (((0.38, -0.06), (0.469, 0.06)), ((0.485, -0.06), (0.51, 0.06)))
+EXTRAPOLATION_BOX = ((0.512, -0.047), (0.530, 0.047))
+BENCHMARK_BOXES = {"original_region": TRAIN_BOX, "held_out_x": TEST_BOX, "extrapolation": EXTRAPOLATION_BOX}
+BENCHMARK_SEED = 28349
