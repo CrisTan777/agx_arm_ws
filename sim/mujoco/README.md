@@ -16,6 +16,9 @@
 | [`algorithms/iql/`](algorithms/iql/) | 固定离线放置数据、行为克隆与 IQL 对照 |
 | [`algorithms/rlpd/`](algorithms/rlpd/) | 混合旧轨迹和在线经验的 RLPD 与样本效率对照 |
 | [`algorithms/tdmpc2/`](algorithms/tdmpc2/) | 动力学预测诊断、TD-MPC2 潜空间规划与 RLPD 配对比较 |
+| [`algorithms/vla/`](algorithms/vla/) | 四条中文指令的视觉抓放、视觉定位、ACT 动作块与评测 |
+| [`algorithms/vla/grasp/`](algorithms/vla/grasp/) | RGB-D 反投影、抓取位姿回归与留出实例抓放评测 |
+| [`algorithms/vla/grounding/`](algorithms/vla/grounding/) | 同色物体的属性描述、候选排序与配对执行 |
 
 在工作区根目录用 `python -m` 运行。基础仿真依赖见 [`requirements.txt`](requirements.txt)，运行 ACT 时安装 [`algorithms/act/requirements.txt`](algorithms/act/requirements.txt)，该文件也包含基础依赖。单独使用 LeRobot 导出时，安装基础依赖和 [`datasets/requirements-lerobot.txt`](datasets/requirements-lerobot.txt)。
 
@@ -38,8 +41,21 @@
 .venv/bin/python -m sim.mujoco.algorithms.tdmpc2.diagnostics --help
 .venv/bin/python -m sim.mujoco.algorithms.tdmpc2.train --help
 .venv/bin/python -m sim.mujoco.algorithms.tdmpc2.evaluate --help
+.venv/bin/python -m sim.mujoco.algorithms.vla.collect --help
+.venv/bin/python -m sim.mujoco.algorithms.vla.train --help
+.venv/bin/python -m sim.mujoco.algorithms.vla.evaluate --help
+.venv/bin/python -m sim.mujoco.algorithms.vla.grasp.train --help
+.venv/bin/python -m sim.mujoco.algorithms.vla.grasp.evaluate --help
+.venv/bin/python -m sim.mujoco.algorithms.vla.grounding.train --help
+.venv/bin/python -m sim.mujoco.algorithms.vla.grounding.evaluate --help
 ```
 
 新增策略放在 `algorithms/<算法名>/`。沿用桌面抓放任务时，可直接使用 [`PickPlace`](tasks/pick_place/environment.py) 和通用 [`rollout`](tasks/pick_place/rollout.py)。传给 `rollout` 的闭环策略提供 `reset()`，并通过 `agent(frame, env, renderer)` 返回当帧的七维位置目标。该回放接口统一执行复位、仿真推进和成功判定。
 
 已有示范与 ACT 产物见 [`runs/piper-x-act/`](../../runs/piper-x-act/)，MLP 和 Diffusion 的权重、回放和计数图见 [`runs/piper-x-chunks/`](../../runs/piper-x-chunks/)，PPO 的训练与抓举记录见 [`runs/piper-x-ppo-lift/`](../../runs/piper-x-ppo-lift/)。学习和复现从 [具身学习与实验入口](STUDY.md) 开始。
+
+语言条件抓放的依赖和端到端命令见 [VLA 从零教程](algorithms/vla/VLA_TUTORIAL.md)。训练与四指令对照结果保存在 [`runs/piper-x-vla/grounded/`](../../runs/piper-x-vla/grounded/)。
+
+从抓固定大小方块扩展到新尺寸盒体与圆柱的实验见 [RGB-D 抓取位姿教程](algorithms/vla/grasp/GRASP_POSE_TUTORIAL.md)。
+
+在同色盒子里按“更长”和“更高”切换抓取目标见 [相对属性语言选取教程](algorithms/vla/grounding/GROUNDING_TUTORIAL.md)。

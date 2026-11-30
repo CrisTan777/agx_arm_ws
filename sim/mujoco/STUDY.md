@@ -16,4 +16,7 @@
 - 在同一份混合质量轨迹上比较行为克隆与离线强化学习，手算 IQL 的 expectile 和优势权重。 [IQL 教程](algorithms/iql/IQL_TUTORIAL.md) · [离线放置实验](algorithms/iql/IQL_EXPERIMENT.md)
 - 用旧轨迹加速在线试错，了解对称采样、Q 集成和新交互步数。 [RLPD 教程](algorithms/rlpd/RLPD_TUTORIAL.md) · [样本效率实验](algorithms/rlpd/RLPD_EXPERIMENT.md)
 - 把熟悉的滚动 MPC 接到学习到的潜空间动力学上，比较短期预测、末端 Q 和规划开销。 [TD-MPC2 教程](algorithms/tdmpc2/TDMPC2_TUTORIAL.md) · [规划实验](algorithms/tdmpc2/TDMPC2_EXPERIMENT.md)
+- 固定同一个桌面布局，轮换四条中文抓放指令，学习视觉定位、语言嵌入、ACT 动作块与闭环评测。 [VLA 从零教程](algorithms/vla/VLA_TUTORIAL.md)
+- 从俯视 RGB-D 学反投影、PCA 和抓取位姿，观察同一条语言指令到了未见物体上怎样执行。 [RGB-D 抓取位姿与留出实例实验](algorithms/vla/grasp/GRASP_POSE_TUTORIAL.md)
+- 在两个同色盒子之间用“更长”和“更高”切换目标，对照手写规则、学习排序器和固定描述消融。 [相对属性语言选取教程](algorithms/vla/grounding/GROUNDING_TUTORIAL.md)
 - 按机器人、任务、数据和算法查找代码。 [MuJoCo 目录导读](README.md)
