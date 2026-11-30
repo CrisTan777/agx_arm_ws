@@ -9,6 +9,7 @@
 | [`algorithms/act/docs/`](algorithms/act/docs/) | ACT 原理课、实验导读和改进记录 |
 | [`algorithms/mlp/`](algorithms/mlp/) | MLP 动作块回归及行为克隆教程 |
 | [`algorithms/diffusion/`](algorithms/diffusion/) | 条件时间卷积、DDIM 动作采样及教程 |
+| [`algorithms/bet/`](algorithms/bet/) | Behavior Transformer、绕立柱闭环实验与教程 |
 
 在工作区根目录用 `python -m` 运行。基础仿真依赖见 [`requirements.txt`](requirements.txt)，运行 ACT 时安装 [`algorithms/act/requirements.txt`](algorithms/act/requirements.txt)，该文件也包含基础依赖。单独使用 LeRobot 导出时，安装基础依赖和 [`datasets/requirements-lerobot.txt`](datasets/requirements-lerobot.txt)。
 

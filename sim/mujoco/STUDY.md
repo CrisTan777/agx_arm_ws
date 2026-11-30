@@ -7,4 +7,5 @@
 - 手算从观测到动作块的监督回归。 [MLP 行为克隆](algorithms/mlp/MLP_TUTORIAL.md)
 - 手算给动作加噪，再用 DDIM 逐步恢复。 [Diffusion Policy](algorithms/diffusion/DIFFUSION_TUTORIAL.md)
 - 看 MLP、Diffusion 与 ACT 在相同起点的统计、回放及复现命令。 [动作块对照实验](algorithms/CHUNK_STUDY.md)
+- 用同一起点的两条绕行路线理解因果注意力、动作分类和连续偏移。 [Behavior Transformer 教程](algorithms/bet/BET_TUTORIAL.md) · [绕立柱实验](algorithms/bet/BET_EXPERIMENT.md)
 - 按机器人、任务、数据和算法查找代码。 [MuJoCo 目录导读](README.md)

@@ -55,12 +55,15 @@ class PickPlace:
         # 实测状态共 7 个数，前六项是关节角（rad），末项是总开口（m）。
         return np.array([*self.data.qpos[self.arm_qpos], self.data.ten_length.item()], dtype=np.float32)
 
-    def step(self, target):
+    def step(self, target, track_geom=None):
         # 20 Hz 下连续执行 25 个 2 ms 物理步。偏置力除以 kp，折算为位置目标补偿量。
         command = np.clip(np.asarray(target, dtype=np.float64), *self.limits.T)
         self.data.ctrl[:] = command
+        tracked_contact = False
         for _ in range(self.substeps):
             mujoco.mj_step1(self.model, self.data)
+            if track_geom is not None and not tracked_contact:
+                tracked_contact = any(track_geom in (pair.geom1, pair.geom2) for pair in self.data.contact)
             self.data.ctrl[:6] = np.clip(command[:6] + self.data.qfrc_bias[self.arm_dof] / self.kp,
                                         *self.limits[:6].T)
             mujoco.mj_step2(self.model, self.data)
@@ -80,6 +83,8 @@ class PickPlace:
             self.released and np.all(margin < TRAY_HALF_SIZE) and 0.025 < center[2] < 0.04
             and np.linalg.norm(block.cvel) < 0.05 and not (contacts & self.jaw_geoms)
         ) else 0
+        if track_geom is not None:
+            return tracked_contact
 
     def result(self):
         return {"lifted": bool(self.lifted), "success": self.in_tray_steps >= FPS,
@@ -120,7 +125,7 @@ def smooth(fraction):
     return fraction**2 * (3 - 2 * fraction)
 
 
-def expert_plan(env):
+def expert_plan(env, transfer_offset=0.0):
     tilt = np.deg2rad(15)
     tool_z = np.array((np.sin(tilt), 0, -np.cos(tilt)))
     tool_x = np.array((0.0, -1.0, 0.0))
@@ -154,7 +159,10 @@ def expert_plan(env):
             if phase in ("settle", "approach"):
                 command = start + fraction * (goal - start)
             elif phase in ("descend", "lift", "transfer", "lower", "retreat"):
-                command = env.inverse(xyz + fraction * (goal - xyz), orientation, command)
+                waypoint = xyz + fraction * (goal - xyz)
+                if phase == "transfer":
+                    waypoint[0] += transfer_offset * np.sin(np.pi * fraction)**2
+                command = env.inverse(waypoint, orientation, command)
             width = start_width + fraction * (jaw_width - start_width)
             path.append([*command, width])
             phases.append(phase)
