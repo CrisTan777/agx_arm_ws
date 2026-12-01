@@ -16,14 +16,16 @@ def plot_results(path, summary, split):
 
     figure, (overall, commands) = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True, layout="constrained")
     figure.suptitle(f"PiPER X | Four-command RGB pick and place ({split})", fontweight="bold")
+    group_step = .8 / len(summary)
+    colors = {"ACT": "#3c5e88", "SmolVLA": "#a8652e", "SmolVLA + XY": "#187567"}
     for index, (model, result) in enumerate(summary.items()):
-        color = ("#3c5e88", "#187567")[index]
+        offset = (index - (len(summary) - 1) / 2) * group_step
         metrics = [(result[key], result["trials"]) for key in ("picked_target", "success")]
         metrics.append((result["all_four_correct"], result["four_command_layouts"]))
         individual = [(trial["success"], trial["trials"]) for trial in result["by_instruction"].values()]
         for axis, values in ((overall, metrics), (commands, individual)):
-            bars = axis.bar(np.arange(len(values)) + (index - .5) * .40, [count / total for count, total in values],
-                            width=.32, label=model, color=color)
+            bars = axis.bar(np.arange(len(values)) + offset, [count / total for count, total in values],
+                            width=.8 * group_step, label=model, color=colors[model])
             axis.bar_label(bars, labels=[f"{count}/{total}" for count, total in values], padding=3, fontsize=8)
     overall.set(title="Picking and placing", ylabel="Success rate")
     overall.set_xticks(range(3), ("Picked target", "Full task", "All four per layout"))
@@ -36,7 +38,7 @@ def plot_results(path, summary, split):
         axis.grid(axis="y", alpha=.2)
         axis.set_axisbelow(True)
         axis.spines[["top", "right"]].set_visible(False)
-        axis.legend(frameon=False, loc="upper center", ncols=2)
+        axis.legend(frameon=False, loc="upper center", ncols=len(summary), fontsize=8)
     figure.savefig(path, dpi=160)
     plt.close(figure)
 

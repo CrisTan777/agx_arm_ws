@@ -10,10 +10,10 @@ DEFAULT_RUN = ROOT / "runs/piper-x-grasp-pose"
 POSE_SCALE = np.array((.003, .003, .003, .12, .006))
 
 
-def sense(env, renderer):
+def sense(env, renderer, camera=CAMERA):
     """RGB 和轴向深度来自同一视角。本函数只读取渲染缓存与相机外参。"""
-    camera_id = env.model.camera(CAMERA).id
-    renderer.update_scene(env.data, camera=CAMERA)
+    camera_id = env.model.camera(camera).id
+    renderer.update_scene(env.data, camera=camera)
     rgb = renderer.render().copy()
     renderer.enable_depth_rendering()
     try:

@@ -62,6 +62,8 @@
 
 学习 Flow Matching 如何生成动作块并在 PiPER X 上微调预训练模型，见 [SmolVLA 从零教程](algorithms/vla/smolvla/SMOLVLA_TUTORIAL.md)。
 
+双物体场景的中文指令、RGB-D 闭环抓放与随机布局验收见 [抓放验收与回放](algorithms/vla/smolvla/SMOLVLA_TUTORIAL.md#9-用视觉和接触反馈验证每一步抓放)。
+
 从抓固定大小方块扩展到新尺寸盒体与圆柱的实验见 [RGB-D 抓取位姿教程](algorithms/vla/grasp/GRASP_POSE_TUTORIAL.md)。
 
 在同色盒子里按“更长”和“更高”切换抓取目标见 [相对属性语言选取教程](algorithms/vla/grounding/GROUNDING_TUTORIAL.md)。

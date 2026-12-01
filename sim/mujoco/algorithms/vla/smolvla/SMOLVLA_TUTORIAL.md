@@ -104,3 +104,92 @@ RTX 5060 Laptop GPU 上训练循环用时约 166 秒，峰值张量分配为 199
 ```
 
 [实时状态验证结果](../../../../../runs/piper-x-smolvla/benchmark-validation/results.json) · [状态消融验证结果](../../../../../runs/piper-x-smolvla/benchmark-progress-validation/results.json)
+
+## 8. 用抓点和放点给 SmolVLA 一个水平参考
+
+上一版在下降和闭爪时的横向偏差约为 56 mm。这里把定位和动作生成分开。冻结四指令 ACT 里的视觉定位头，从开局 RGB 和指令解析出的颜色、区域索引预测抓点与放点。沿用它的平滑时序，从初始 XY 移到抓点，抓稳后再移向放点。整条参考在开局计算一次。评测时它接收开局 RGB 和指令，仿真物体坐标只用来复位和判定结果。[参考轨迹实现](grounded_xy.py)
+
+每一帧的训练目标仍有四个数。前两个是专家动作减去该帧的参考 XY，后两个是绝对高度与夹爪开口。四维一起做标准化，再送入原来的 Flow Matching 训练。推理先反标准化，再把 XY 参考加回未来各帧的残差。例如抓点的参考 `y` 是 55 mm，模型给出的残差是 −2 mm，执行器收到的 `y` 目标就是 53 mm。网络仍输入 RGB 和任务句，关节和开口通道用训练均值代替，回合进度保留。[训练与采样](train.py) · [执行时加回参考](evaluate.py)
+
+这个实验测的是「视觉定位 + SmolVLA 动作专家」组成的策略。四条指令的颜色与区域需要由已有解析器处理，水平移动的时序也沿用这个抓放任务的设定。两版模型的动作标准化尺度不同，用抓取结果和毫米误差比较，归一化 MAE 各自用于选择权重。
+
+从工作区根目录运行。需要先按 [语言条件 ACT 教程](../VLA_TUTORIAL.md#9-复现和读代码)准备同一数据集的 `language/best.pt`。训练从该权重预测参考，并记录其 SHA-256。评测以同一个权重重建参考。当使用 `--compare` 时，评测读取原版报告并核对数据清单、场景、随机种子和动作重规划间隔。
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MUJOCO_GL=egl
+.venv/bin/python -m sim.mujoco.algorithms.vla.smolvla.train \
+  --grounded-xy --progress-only --output runs/piper-x-smolvla/fit-grounded-xy
+.venv/bin/python -m sim.mujoco.algorithms.vla.smolvla.evaluate \
+  --split validation --checkpoint runs/piper-x-smolvla/fit-grounded-xy/best.pt \
+  --compare runs/piper-x-smolvla/benchmark-progress-validation/results.json \
+  --output runs/piper-x-smolvla/benchmark-grounded-xy-validation --no-video
+.venv/bin/python -m sim.mujoco.algorithms.vla.smolvla.evaluate \
+  --checkpoint runs/piper-x-smolvla/fit-grounded-xy/best.pt \
+  --compare runs/piper-x-smolvla/benchmark/results.json \
+  --output runs/piper-x-smolvla/benchmark-grounded-xy
+```
+
+| 测试策略 | 正确抬升 | 抓错物体 | 完整抓放 | 同一布局四条全对 |
+| --- | ---: | ---: | ---: | ---: |
+| 语言条件 ACT | 192/192 | 0/192 | 192/192 | 48/48 |
+| 原版 SmolVLA | 5/192 | 4/192 | 2/192 | 0/48 |
+| SmolVLA + XY，仅保留进度 | 89/192 | 0/192 | 61/192 | 10/48 |
+
+在验证集上，固定「仅保留进度」的输入方式，增加 XY 参考后，抓对从 1/128 提升到 58/128，完整抓放从 0/128 提升到 42/128。下降到闭爪期间的平均横向指令误差从 56.4 mm 降至 0.6 mm。闭爪时仍有 11.3 mm 的平均高度误差，剩余的偏差主要应从高度和夹爪执行时机检查。
+
+去掉训练命令中的 `--progress-only`，另训一版使用实时关节和夹爪状态的 XY 残差策略。同一验证集上，它只完成 4/128，闭爪高度误差达到 122 mm。测试表中的 XY 版本使用仅保留进度的权重。[实时状态对照](../../../../../runs/piper-x-smolvla/benchmark-grounded-xy-state-validation/results.json)
+
+测试集上的动作块交界处，平均末端指令跳变从 26.5 mm 降至 16.0 mm。段内从 13.9 mm 降至 11.3 mm。两版都预测 12 步、执行前 4 步。这些数字由送入控制器的指令计算，物理是否抓住仍以接触和抬升判定。
+
+[三策略同场录像](../../../../../runs/piper-x-smolvla/benchmark-grounded-xy/paired_replay.mp4) · [成功率图](../../../../../runs/piper-x-smolvla/benchmark-grounded-xy/benchmark.png) · [测试逐回合记录](../../../../../runs/piper-x-smolvla/benchmark-grounded-xy/results.json) · [验证逐回合记录](../../../../../runs/piper-x-smolvla/benchmark-grounded-xy-validation/results.json)
+
+## 9. 用视觉和接触反馈验证每一步抓放
+
+### 9.1 一条指令如何变成动作
+
+1. 规则解析器从中文短句提取颜色和目标区。两步指令保留原始顺序。
+2. 固定俯视 RGB-D 按颜色找出方块像素，再用深度把像素投回三维空间。顶面点云给出方块的中心、高度和宽度。
+3. 由方块几何计算闭爪高度和开口。加载 `--checkpoint` 时，SmolVLA 同时给首轮闭爪提出高度和开口。候选高度要落在几何值的 ±1.5 mm 内，开口要落在几何值到几何值加 1 mm 之间。每次尝试都记录是否采用候选。
+4. 机械臂先从上方接近目标，再下降和闭爪。双指接触同一个物体且实际开口符合所见尺寸时才抬升。抬升、搬运和下降完成时分别检查接触。放下后回到高处，再拍一次确认目标所在位置。遇到失败会重新定位，单步最多尝试三次。
+
+可沿着 [接触和抓放执行器](verified.py) 读代码。把抓放分为几段之后，回放中的掉落就能和 JSON 中的失败阶段一一对应。例如 `lost_during_lower` 表示下降结束时已经失去两指接触。
+
+### 9.2 如何定位滑落
+
+第一轮全量评测通过 954/960 条。逐帧看失败录像时，方块有时在夹爪还没打开、TCP 仍高于台面 100 mm 时就已经滑脱。单独抬高释放点解决不了这一阶段的失稳。当前执行器以 150 mm 高度直接搬运。几何抓点相对原始专家下移 5.5 mm，绝对高度受 `InstructionPickPlace` 的 30 mm 下限约束。闭爪时的 TCP 目标也沿固定的工具倾斜方向平移 6 mm。这是根据当前夹爪和方块的接触复测得到的补偿。第一次夹持失败后，执行器会重新拍摄并尝试不同的闭爪高度。
+
+两步换区还有一种失败。第一次成功放下方块，第二次下探时张开的夹爪推到了旁边的另一个方块。现在用同一帧 RGB-D 定位两个方块。检测到夹爪张开方向上空间不足时，就把落点在目标区内向远离邻居的一侧移 16 mm。报告同时保留目标区中心和实际下发的释放位置，验收仍使用原先的入区半径和 8 mm 位移阈值。
+
+评分器独立读取仿真位置、速度和接触。它先确认正确物体曾被双指夹持并抬起，然后确认释放后连续稳定入区。两步任务要求每一步独立成功，结束时还要检查各物体的最终去向。整条指令未要求移动的物体，最后的位移必须在 8 mm 以内。执行器通过图像获得物体坐标，双指接触来自仿真引擎。将来在实物上重做这些检查时，可以结合夹爪电流、实际开口和视觉高度观测。
+
+### 9.3 如何复现和读报告
+
+原始留出集有 48 个布局，每个布局测试 4 条单步指令。随机布局分别为两个物体采样初始位置，保留物块之间及目标区周围的空间。夹爪和方块的滑动摩擦系数在标称值的 0.8 到 1.2 倍之间采样。每个新布局跑 4 条单步指令、4 条双物体指令、4 条同一物体换区指令。每条指令均重新复位场景，评测单位是完整指令。[任务生成和独立评分](evaluate_verified.py)
+
+在工作区根目录运行以下命令。`--require-perfect` 在任一任务失败时返回非零退出码，同时保存结果与回放。指定 `--no-reference` 可以只跑随机布局。给第二条命令加上 `--checkpoint` 可以在同一批布局上启用学习模型的闭爪候选。
+
+```bash
+export HF_HUB_OFFLINE=1 MUJOCO_GL=egl OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+.venv/bin/python -m sim.mujoco.algorithms.vla.smolvla.evaluate_verified \
+  --layouts 64 --seed 981243 --require-perfect \
+  --output runs/piper-x-smolvla/verified-reproduction-regression
+.venv/bin/python -m sim.mujoco.algorithms.vla.smolvla.evaluate_verified \
+  --layouts 64 --seed 325734289 --no-reference --require-perfect \
+  --output runs/piper-x-smolvla/verified-reproduction
+.venv/bin/python -m sim.mujoco.algorithms.vla.smolvla.evaluate_verified \
+  --task '先夹起蓝块放入右区，然后把红色积木移到左边区域' \
+  --require-perfect --output runs/piper-x-smolvla/verified-my-task
+```
+
+`results.json` 保存布局、指令、摩擦倍率和每轮尝试的结果。`success / trials` 是整条指令的成功率，`accepted_proposals / proposals` 是学习模型候选实际参与闭爪的比例，`retries` 是额外尝试次数。`benchmark.png` 按任务类型显示成功条数。`replay.mp4` 回放第一条失败指令，全通过时回放一条双物体指令。回放使用报告里相同的任务和种子重新执行，并检查两次的评分是否一致。
+
+### 9.4 本轮验收结果
+
+| 评测组 | 原始留出 | 随机单步 | 依次搬两个物体 | 同一物体换区 | 总计 |
+|---|---:|---:|---:|---:|---:|
+| 回归集，`981243` | 192/192 | 256/256 | 256/256 | 256/256 | 960/960 |
+| 新布局，`325734289` | — | 256/256 | 256/256 | 256/256 | 768/768 |
+
+两组均使用 RGB-D 和接触反馈控制，全程没有重试。报告在 `runs/piper-x-smolvla/verified-clearance-regression` 和 `runs/piper-x-smolvla/verified-clearance-fresh`。成功率适用于本节的红蓝方块、固定双区和最多两步的中文抓放任务。
+
+在新种子的前 16 个布局上做了配对对照。启用模型与只用控制器均通过 192/192 条。模型的 320 组高度和开口候选全部超出允许范围，闭爪参数均由控制器给出。对照报告保存在 `runs/piper-x-smolvla/verified-clearance-model-subset`。

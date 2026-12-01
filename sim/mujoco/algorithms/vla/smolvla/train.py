@@ -12,6 +12,7 @@ from sim.mujoco.tasks.pick_place.instruction import COMMANDS, HORIZON
 
 from ..collect import DEFAULT_RUN
 from .data import DEFAULT_OUTPUT, load_manifest, load_split
+from .grounded_xy import load_grounder, residual_targets
 from .policy import BASE_REVISION, VLM_REVISION, autocast, load_policy, make_batch
 
 
@@ -69,6 +70,7 @@ def main():
     parser.add_argument("--validate-every", type=int, default=250)
     parser.add_argument("--seed", type=int, default=73227)
     parser.add_argument("--progress-only", action="store_true", help="屏蔽关节和开口，仅保留回合进度")
+    parser.add_argument("--grounded-xy", action="store_true", help="用语言条件 ACT 的定位头提供 XY 参考，学习水平残差")
     args = parser.parse_args()
     if min(args.steps, args.batch_size, args.chunk, args.flow_steps, args.validate_every) < 1:
         parser.error("步数和批量需要正数")
@@ -85,6 +87,10 @@ def main():
     manifest, digest = load_manifest(args.source)
     policy, prompts = load_policy(device, args.chunk, args.image_size, args.flow_steps)
     train, validation = [tensors(load_split(args.source, manifest, split)[1], device) for split in ("train", "validation")]
+    grounding_sha256 = None
+    if args.grounded_xy:
+        grounder, grounding_sha256 = load_grounder(args.source, device)
+        train, validation = [residual_targets(data, grounder) for data in (train, validation)]
     stats = statistics(train)
     parameters = {name: value for name, value in policy.named_parameters() if value.requires_grad}
     optimizer = torch.optim.AdamW(parameters.values(), lr=1e-4, betas=(.9, .95), weight_decay=1e-10)
@@ -92,6 +98,7 @@ def main():
     settings = {"manifest_sha256": digest, "base_revision": BASE_REVISION, "vlm_revision": VLM_REVISION,
                 "steps": args.steps, "chunk": args.chunk, "image_size": args.image_size, "batch_size": args.batch_size,
                 "seed": args.seed, "flow_steps": args.flow_steps, "progress_only": args.progress_only,
+                "grounding_sha256": grounding_sha256,
                 "trainable_parameters": sum(p.numel() for p in parameters.values()),
                 "total_parameters": sum(p.numel() for p in policy.parameters()), "torch": str(torch.__version__),
                 "device": torch.cuda.get_device_name(device) if device.type == "cuda" else str(device)}
